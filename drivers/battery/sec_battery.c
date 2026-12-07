@@ -206,6 +206,12 @@ static enum power_supply_property sec_battery_props[] = {
 	POWER_SUPPLY_PROP_CAPACITY,
 	POWER_SUPPLY_PROP_TEMP,
 	POWER_SUPPLY_PROP_TEMP_AMBIENT,
+	POWER_SUPPLY_PROP_VOLTAGE_NOW,
+	POWER_SUPPLY_PROP_VOLTAGE_AVG,
+	POWER_SUPPLY_PROP_VOLTAGE_MAX,
+	POWER_SUPPLY_PROP_CURRENT_NOW,
+	POWER_SUPPLY_PROP_CURRENT_AVG,
+	POWER_SUPPLY_PROP_CURRENT_MAX,
 #if defined(CONFIG_CALC_TIME_TO_FULL)
 	POWER_SUPPLY_PROP_TIME_TO_FULL_NOW,
 #endif
@@ -6504,12 +6510,22 @@ static int sec_bat_get_property(struct power_supply *psy,
 		/* voltage value should be in uV */
 		val->intval = battery->voltage_avg * 1000;
 		break;
+	case POWER_SUPPLY_PROP_VOLTAGE_MAX:
+		val->intval = (battery->cable_type == POWER_SUPPLY_TYPE_HV_MAINS ||
+			       battery->cable_type == POWER_SUPPLY_TYPE_HV_MAINS_12V ||
+			       battery->cable_type == POWER_SUPPLY_TYPE_HV_ERR)
+			      ? 9000000 : 5000000;
+		break;
 	case POWER_SUPPLY_PROP_CURRENT_NOW:
-		val->intval = battery->current_now;
+		val->intval = battery->current_now * 1000;
 		break;
 	case POWER_SUPPLY_PROP_CURRENT_AVG:
-		val->intval = battery->current_avg;
+		val->intval = battery->current_avg * 1000;
 		break;
+	case POWER_SUPPLY_PROP_CURRENT_MAX:
+		val->intval = battery->wired_input_current * 1000;
+		break;
+
 	/* charging mode (differ from power supply) */
 	case POWER_SUPPLY_PROP_CHARGE_NOW:
 		val->intval = battery->charging_mode;
